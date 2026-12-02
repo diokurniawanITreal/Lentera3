@@ -241,7 +241,7 @@ class GeminiProxyService implements AiService {
   /// Request langsung ke Google Gemini REST API (Google AI Studio)
   Future<String> _askDirectGemini(http.Client client, String question) async {
     final uri = Uri.parse(
-      '${AppConfig.geminiBaseUrl}/$_model:generateContent',
+      '${AppConfig.geminiBaseUrl}/$_model:generateContent?key=$_apiKey',
     );
     AppLog.d('AI', 'Mengirim pertanyaan direct ke Gemini ($_model)...');
 
@@ -265,10 +265,7 @@ class GeminiProxyService implements AiService {
     final res = await client
         .post(
           uri,
-          headers: {
-            'Content-Type': 'application/json; charset=utf-8',
-            'x-goog-api-key': _apiKey,
-          },
+          headers: {'Content-Type': 'application/json; charset=utf-8'},
           body: jsonEncode(payload),
         )
         .timeout(_timeout);
@@ -289,7 +286,7 @@ class GeminiProxyService implements AiService {
     }
 
     if (res.statusCode != 200) {
-      AppLog.d('AI', 'Gemini HTTP error: ${res.statusCode}');
+      AppLog.d('AI', 'Gemini HTTP error: ${res.statusCode} - ${res.body}');
       throw const AiException(AiFailure.server);
     }
 
